@@ -161,13 +161,15 @@ jobs:
       - name: Build
         id: build
         timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}
-        shell: cmd
+        shell: pwsh
         working-directory: D:\w
         run: |
-          call build.bat
-          set rc=%errorlevel%
-          echo %rc%> "%RUNNER_TEMP%\build-exit"
-          exit /b %rc%
+          $exitFile = Join-Path $env:RUNNER_TEMP 'build-exit'
+          if (Test-Path $exitFile) { Remove-Item -Force $exitFile }
+          & cmd.exe /c build.bat
+          $rc = $LASTEXITCODE
+          Set-Content -Path $exitFile -Value $rc -Encoding ASCII -NoNewline
+          exit $rc
 
       - name: Check for time limit
         id: time_limit
